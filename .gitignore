@@ -1,6 +1,8 @@
 *
 !*/
 
+/CoreBSD/
+
 !/.config/
 !/.config/.curlrc
 !/.config/aria2/**
