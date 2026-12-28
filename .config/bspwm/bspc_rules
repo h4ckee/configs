@@ -1,0 +1,16 @@
+#!/bin/sh
+
+wid="$1"
+#class="$2"
+#instance="$3"
+xres=1600
+yres=900
+xpos=$((${xres}-560))
+ypos=$((${yres}-315))
+
+case "$(xprop -notype -id $wid WM_WINDOW_ROLE WM_NAME)" in
+	*GtkFileChooserDialog*)	echo "state=floating rectangle=1200x700+0+0" ;;
+	*Dialog*)		echo "state=floating rectangle=800x400+0+0" ;;
+	*Picture*)		echo "state=floating rectangle=560x315+${xpos}+${ypos} focus=off border=off" ;;
+	*About*)		echo "state=floating" ;;
+esac

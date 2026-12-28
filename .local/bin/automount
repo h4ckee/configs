@@ -1,0 +1,44 @@
+#!/bin/sh
+
+device=/dev/"$1"
+mntdir=/mnt/"$1"
+[ ! -c "$device" ] && exit 1
+
+if mount -p | fgrep -q "$mntdir"; then
+	umount "$mntdir"
+fi
+
+set -- /tmp/dbus-*
+socket="$1"
+[ -S "$socket" ] && export DBUS_SESSION_BUS_ADDRESS=unix:path="$socket"
+
+case "${device##*/}" in
+	ugen*)	if [ -x /usr/local/bin/aft-mtp-mount ]; then
+			kldload -qn fusefs && sleep 1 || exit 1
+			[ -d "$mntdir" ] || mkdir "$mntdir"
+			aft-mtp-mount -o allow_other,async,noatime "$mntdir" > /dev/null || exit 1
+		else
+			notify-send -t 3000 "aft-mtp-mount not found"
+		fi
+		;;
+	da*)	if fstype=$(fstyp "$device" 2> /dev/null); then
+			[ -d "$mntdir" ] || mkdir "$mntdir"
+		fi
+		case "$fstype" in
+			cd9660) mount_cd9660 -M 775 -m 664 "$device" "$mntdir" || exit 1 ;;
+			msdos*) mount_msdosfs -M 775 -m 664 -o noatime -L ru_RU.UTF-8 "$device" "$mntdir" || exit 1 ;;
+			exfat)	if [ -x /usr/local/sbin/mount.exfat-fuse ]; then
+					kldload -qn fusefs && sleep 1 || exit 1
+					mount.exfat-fuse -o uid=x,dmask=002,fmask=113,noatime "$device" "$mntdir" > /dev/null || exit 1
+				else
+					notify-send -t 3000 "mount.exfat-fuse not found"
+				fi
+				;;
+			*)	exit 1 ;;
+		esac
+		;;
+	*)	notify-send -t 3000 "${device##*/} is not supported"
+		exit 1
+		;;
+esac
+notify-send -t 3000 "$mntdir is mounted"

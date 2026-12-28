@@ -1,0 +1,34 @@
+#!/bin/sh
+#
+# /usr/local/etc/rc.d/dbus: dbus messagebus daemon
+#
+
+command=dbus-daemon
+flags=--system
+midfile=/var/lib/dbus/machine-id
+pidfile=/var/run/dbus/pid
+
+case "$1" in
+start)		for dir in lib run; do
+			[ -d /var/"$dir"/dbus ] || mkdir -p /var/"$dir"/dbus
+		done
+		[ -f "$midfile" ] || dbus-uuidgen --ensure
+		if [ "$RC_BOOT" ] || ! pgrep -q "$command"; then
+			if ! limits -C daemon "$command" $flags; then
+				echo >&2 "$command failed"
+				exit 1
+			fi
+		fi
+		;;
+stop)		if [ -f "$pidfile" ]; then
+			pkill -F "$pidfile"
+			rm -f "$pidfile"
+		fi
+		;;
+restart)	"$0" stop
+		"$0" start
+		;;
+*)		echo "${0##*/} [start|stop|restart]"
+		exit
+		;;
+esac

@@ -1,0 +1,33 @@
+#!/bin/sh
+
+set -o noglob
+
+dir="${HOME}/Video"
+[ -d "$dir" ] || mkdir "$dir"
+
+case "$1" in
+	play)	dmenu_opts='-sb #303030 -p Play:'
+		run_cmd='mpv --no-terminal'
+		header=' Playing'
+		;;
+	delete)	dmenu_opts='-sb #a03232 -p Delete:'
+		run_cmd='rm -f'
+		header=' Removed'
+		;;
+	*)	exit
+		;;
+esac
+
+file=$(	find "$dir" -type f \( -name *.mkv -o -name *.m4v -o -name *.mp4 -o -name *.mpg -o -name *.avi -o -name *.ts \) -o -type d -name VIDEO_TS | \
+	sort -fd | \
+	cut -d/ -f5- | \
+	dmenu -i -l 46 -nb '#262626' -sf '#a8a8a8' -fn 'PT Sans Caption:size=7' $dmenu_opts )
+
+if [ "$file" ]; then
+	sysctl -n hw.snd.vpc_0db=40 > /dev/null
+else
+	exit
+fi
+notify-send -t 3000 "$header" "${file##*/}"
+
+exec $run_cmd "$dir"/"$file"

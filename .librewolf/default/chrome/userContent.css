@@ -1,0 +1,59 @@
+@-moz-document url-prefix(chrome://mozapps/content/extensions/) {
+	:root {
+		background-color: rgb(38,38,38) !important;
+	}
+}
+
+@-moz-document url-prefix(about:) {
+	* {
+		font-size: 9pt !important;
+		border: 0px !important;
+		box-shadow: none !important;
+	}
+	body {
+		background-color: rgb(38,38,38) !important;
+		margin: 0 !important
+	}
+	.personalize-button {
+		background-color: rgb(0,0,0,0) !important;
+	}
+	#input {
+		background-color: rgb(68,68,68) !important;
+	}
+	:root {
+		--background-color-canvas : rgb(38,38,38) !important;
+		--background-color-box: rgb(68,68,68) !important;
+		--button-background-color: rgb(68,68,68) !important;
+		--button-hover-background-color: rgb(54,54,54) !important;
+		--box-background: rgb(68,68,68) !important;
+		--card-background-color: rgb(54,54,54) !important;
+		--color-accent-primary: rgb(168,168,168) !important;
+		--in-content-background-color: rgb(54,54,54) !important;
+		--in-content-table-header-color: rgb(168,168,168) !important;
+		--in-content-table-header-background: rgb(48,48,48) !important;
+		--in-content-table-background: rgb(54,54,54) !important;
+		--primary-button-active-background-color: rgb(68,68,68) !important;
+		--primary-button-background-color: rgb(68,68,68) !important;
+		--primary-button-color: rgb(168,168,168) !important;
+		--primary-button-hover-background-color: rgb(57,57,57) !important;
+		--table-row-background-color: rgb(54,54,54) !important;
+		--table-row-background-color-alternate: rgb(48,48,48) !important;
+		--border-radius-large: 6px !important;
+		--newtab-background-card: rgb(0,0,0,0) !important;
+		--newtab-background-color: rgb(54,54,54) !important;
+		--newtab-background-color-secondary: rgb(57,57,57,0) !important;
+		--newtab-text-primary-color: rgb(168,168,168) !important;
+		--newtab-contextual-text-primary-color: rgb(168,168,168) !important;
+		--newtab-contextual-text-secondary-color: rgb(168,168,168) !important;
+		--codec-bg-header: rgb(48,48,48) !important;
+		--codec-bg-supported-odd: rgb(54,54,54) !important;
+		--codec-bg-supported-even: rgb(54,54,54) !important;
+		--codec-bg-unsupported-even: rgb(54,54,54) !important;
+		--codec-bg-unsupported-odd: rgb(54,54,54) !important;
+		--codec-text-supported: rgb(0,168,0) !important;
+		--codec-text-unsupported: rgb(168,0,0) !important;
+	}
+	#searchInput {
+		display: none !important;
+	}
+}

@@ -1,0 +1,62 @@
+:root {
+	--toolbarbutton-inner-padding: 4px !important;
+	--tab-max-height: 24px !important;
+	--tab-min-height: 0 !important;
+	--urlbar-toolbar-height: 26px !important;
+}
+
+#urlbar {
+	--urlbar-height: 22px !important;
+	min-height: 22px !important;
+}
+
+#urlbar-input {
+	font-size: 12px !important;
+	text-align: center !important;
+}
+
+#trust-icon-container,
+#star-button-box {
+	display: none !important;
+}
+
+#nav-bar {
+	height: 26px !important;
+}
+
+#tabbrowser-tabs {
+	--user-tab-rounding: 0px;
+}
+
+.tab-background {
+	border-radius: var(--user-tab-rounding) var(--user-tab-rounding) 0px 0px !important;
+	margin-block: 1px 0 !important;
+}
+
+.tabbrowser-tab {
+	padding-left: 0 !important;
+	padding-right: 0 !important;
+}
+
+.tab-close-button,
+.tab-icon-sound-label {
+	display: none !important;
+}
+
+.browser-toolbar > * #alltabs-button {
+	display: none;
+}
+
+.browserContainer {
+	background-color: rgb(38,38,38) !important;
+}
+
+#BMB_bookmarksShowAll,
+#BMB_bookmarksShowAllTop,
+#BMB_bookmarksPopup menuseparator,
+#BMB_viewBookmarksSidebar,
+#BMB_unsortedBookmarks,
+#BMB_mobileBookmarks,
+#BMB_bookmarksToolbar {
+	display: none !important;
+}

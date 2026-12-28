@@ -1,0 +1,11 @@
+#!/bin/sh
+
+DIR="${HOME}/.local/share/dictionaries"
+WORD="$@"
+
+case "$WORD" in
+	*[![:ascii:]]*)	DICT='korolew_ru.zst' ;;
+	*[[:alpha:]]*)	DICT='korolew_en.zst' ;;
+	*)		echo "Usage: ${0##*/} <word>"; exit 1 ;;
+esac
+zstdgrep -aiw "^${WORD}" "$DIR"/"$DICT" || echo 'no match'

@@ -1,0 +1,23 @@
+{
+    "autoclose": false,
+    "autoindent": false,
+    "autosu": true,
+    "colorscheme": "solarized-tc",
+    "eofnewline": false,
+    "fastdirty": true,
+    "filemanager.compressparent": true,
+    "filemanager.foldersfirst": true,
+    "filemanager.openonstart": false,
+    "filemanager.showdotfiles": true,
+    "filemanager.showignored": true,
+    "indentchar": "¦",
+    "matchbrace": false,
+    "pluginchannels": [
+        "https://raw.githubusercontent.com/micro-editor/plugin-channel/master/channel.json"
+    ],
+    "pluginrepos": [],
+    "rmtrailingws": true,
+    "sucmd": "doas",
+    "tabsize": 8,
+    "xterm": true
+}

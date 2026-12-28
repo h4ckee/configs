@@ -1,0 +1,95 @@
+#!/bin/sh
+
+PANEL_NAME="barrc"
+PANEL_FIFO=/tmp/"$PANEL_NAME"-fifo
+
+if [ ! -p "$PANEL_FIFO" ]; then
+	printf "%s\n" "$PANEL_FIFO file is not found." >&2
+	exit 1
+fi
+
+API_KEY="e0160e7f77434e10242b1d7bab182e19"
+LOCATION="Undory,RU"
+#LOCATION="Kazan,RU"
+
+weather[200]=		# thunderstorm with light rain
+weather[201]=		# thunderstorm with rain
+weather[202]=		# thunderstorm with heavy rain
+weather[210]=		# light thunderstorm
+weather[211]=		# thunderstorm
+weather[212]=		# heavy thunderstorm
+weather[221]=		# ragged thunderstorm
+weather[230]=		# thunderstorm with light drizzle
+weather[231]=		# thunderstorm with drizzle
+weather[232]=		# thunderstorm with heavy drizzle
+weather[300]=		# light intensity drizzle
+weather[301]=		# drizzle
+weather[302]=		# heavy intensity drizzle
+weather[310]=		# light intensity drizzle rain
+weather[311]=		# drizzle rain
+weather[312]=		# heavy intensity drizzle rain
+weather[313]=		# shower rain and drizzle
+weather[314]=		# heavy shower rain and drizzle
+weather[321]=		# shower drizzle
+weather[500]=		# light rain
+weather[501]=		# moderate rain
+weather[502]=		# heavy intensity rain
+weather[503]=		# very heavy rain
+weather[504]=		# extreme rain
+weather[511]=		# freezing rain
+weather[520]=		# light intensity shower rain
+weather[521]=		# shower rain
+weather[522]=		# heavy intensity shower rain
+weather[531]=		# ragged shower rain
+weather[600]=		# light snow
+weather[601]=ｓ		# snow
+weather[602]=ｓ		# heavy snow
+weather[611]=		# sleet
+weather[612]=		# light shower sleet
+weather[613]=		# shower sleet
+weather[615]=		# light rain and snow
+weather[616]=		# rain and snow
+weather[620]=		# light shower snow
+weather[621]=		# shower snow
+weather[622]=		# heavy shower snow
+weather[701]=		# mist
+weather[711]=並		# smoke
+weather[721]=ｍ		# haze
+weather[731]=ｕ		# sand/dust whirls
+weather[741]=		# fog
+weather[751]=ﵘ		# sand
+weather[761]=ﵘ		# dust
+weather[762]=		# volcanic ash
+weather[771]=		# squalls
+weather[781]=ｕ		# tornado
+weather[800]=		# clear sky
+weather[801]=		# few clouds: 11-25%
+weather[802]=		# scattered clouds: 25-50%
+weather[803]=		# broken clouds: 51-84%
+weather[804]=		# overcast clouds: 85-100%
+weather[900]=		# clear sky, night
+weather[901]=ｎ		# few clouds: 11-25%, night
+
+IFS=','
+while :; do
+	forecast=$(fetch --no-verify-hostname --no-verify-peer -4 -T5 -q -o - "https://api.openweathermap.org/data/2.5/weather?q=${LOCATION}&appid=${API_KEY}&units=metric&mode=json" 2> /dev/null)
+	if [ "$forecast" ]; then
+		forecast=( ${forecast//[\}\{\[\]\"]/} )
+		for i in "${forecast[@]}"; do
+			case "$i" in
+				weather:id:*)	wid="${i##*:}"		;;
+				main:temp:*)	temp="${i##*:}"		;;
+				sunrise:*)	sunrise="${i##*:}"	;;
+				sunset:*)	sunset="${i##*:}"	;;
+			esac
+		done
+		if (( wid == 800 || wid == 801 )); then
+			time=$(date '+%s')
+			(( sunrise < time && time < sunset )) || (( wid += 100 ))
+		fi
+		LC_NUMERIC=C printf "R%s %.0f°C\n" "${weather[$wid]}" "${temp}"
+		sleep 600
+	else
+		sleep 10
+	fi
+done > "$PANEL_FIFO"

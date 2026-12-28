@@ -1,0 +1,44 @@
+#!/bin/sh
+
+if [ ! -f /usr/local/bin/git ]; then
+	echo >&2 "Git is not installed"
+	exit 1
+fi
+
+if (( USER_ID )); then
+	echo >&2 "===> Run ${0##*/} as root"
+	exit 1
+fi
+
+PRTURL="https://git.FreeBSD.org/ports.git"
+PRTDIR="/usr/ports"
+BRANCH=$(git ls-remote --heads "$PRTURL" 'refs/heads/20??Q?' | \
+	awk '{ sub(/^refs\/heads\//, "", $2); if ( $2 ~ /^20[0-9][0-9]Q[1-4]$/ && $2 > max ) max = $2 } END { if ( max != "" ) print max }')
+PORTS="Mk Templates Tools Keywords accessibility archivers audio converters databases devel dns editors \
+	filesystems ftp graphics lang math misc multimedia net-p2p net ports-mgmt print security shells \
+	sysutils textproc www x11-drivers x11-fonts x11-servers x11-themes x11-toolkits x11-wm x11"
+
+if [ -z "$BRANCH" ]; then
+	echo >&2 "===> Could not determine latest branch"
+	exit 1
+fi
+
+echo "===> Latest branch: $BRANCH"
+
+if [ -d "$PRTDIR"/.git ]; then
+	CURRENT=$(git -C "$PRTDIR" symbolic-ref --short -q HEAD)
+	if [ "$CURRENT" == "$BRANCH" ]; then
+		git -C "$PRTDIR" pull
+	else
+		echo "===> Switching $CURRENT -> $BRANCH"
+		git -C "$PRTDIR" remote set-branches origin "$BRANCH" && \
+		git -C "$PRTDIR" fetch --depth 1 origin "$BRANCH" && \
+		git -C "$PRTDIR" switch -C "$BRANCH" --track "origin/$BRANCH" && \
+		git -C "$PRTDIR" gc --prune=now || exit 1
+	fi
+else
+	echo "===> Cloning $BRANCH"
+	git clone --filter=blob:none --no-checkout --depth 1 --branch "$BRANCH" "$PRTURL" "$PRTDIR" && \
+	git -C "$PRTDIR" sparse-checkout set $PORTS && \
+	git -C "$PRTDIR" checkout || exit 1
+fi

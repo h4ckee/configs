@@ -1,0 +1,12 @@
+#!/bin/sh
+
+char="$(printf '       %s       \n' '串' '' '' 'ﶷ' '' '󰈈' | dmenu -fn 'Material Design Icons:style=Regular:size=8' -nb '#262626' -sf '#a8a8a8' -sb '#a03232')"
+[ "$char" ] || exit
+case "$char" in
+	*串*)	bspr poweroff	;;
+	**)	bspr reboot	;;
+	**)	bspr logout	;;
+	*󰈈*)	bspr reload	;;
+	*ﶷ*)	slock		;;
+	**)	/etc/rc.suspend	;;
+esac

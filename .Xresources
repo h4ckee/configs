@@ -1,0 +1,72 @@
+*.foreground:			rgb:a8/a8/a8
+*.background:			rgb:26/26/26
+
+XTerm.*.termName:		xterm-256color
+XTerm.*.title:			Terminal
+XTerm.*.font:			fixed
+XTerm.*.faceName:		JetBrains Mono:style=Regular
+XTerm.*.faceSize:		7
+XTerm.*.bellIsUrgent:		true
+XTerm.*.forceBoxChars:		true
+XTerm.*.maximized:		true
+XTerm.*.metaSendsEscape:	true
+XTerm.*.saveLines:		4096
+XTerm.*.scrollKey:		true
+XTerm.*.alternateScroll:	true
+XTerm.*.scrollTtyOutput:	false
+XTerm.*.selectToClipboard:	true
+XTerm.*.trimSelection:		true
+Xterm.*.borderColor:		rgb:44/44/44
+XTerm.*.borderWidth:		1
+XTerm.*.internalBorder:		3
+XTerm.*.cursorColor:		rgb:68/68/68
+XTerm.*.cursorUnderLine:	true
+XTerm.*.highlightColor:		rgb:44/44/44
+XTerm.*.highlightTextColor:	rgb:a8/a8/a8
+XTerm.*.highlightSelection:	true
+XTerm.*.cutNewline:		false
+XTerm.*.cutToBeginningOfLine:	false
+XTerm.*.charClass:		33:48,35:48,37:48,42:48,45-47:48,64:48,95:48,126:48
+XTerm.*.SimpleMenu.topMargin:	0
+XTerm.*.SimpleMenu.leftMargin:	10
+XTerm.*.SimpleMenu.rightMargin:	3
+XTerm.*.color0:			rgb:15/15/15
+XTerm.*.color1:			rgb:ca/5e/5e
+XTerm.*.color2:			rgb:ab/cb/8d
+XTerm.*.color3:			rgb:c4/8d/62
+XTerm.*.color4:			rgb:8c/a0/b0
+XTerm.*.color5:			rgb:cc/98/e0
+XTerm.*.color6:			rgb:6c/bf/c4
+XTerm.*.color7:			rgb:e7/e7/e7
+XTerm.*.color8:			rgb:68/68/68
+XTerm.*.color9:			rgb:e3/36/36
+XTerm.*.color10:		rgb:af/d7/8a
+XTerm.*.color11:		rgb:e0/a7/65
+XTerm.*.color12:		rgb:73/73/c9
+XTerm.*.color13:		rgb:a1/a2/dc
+XTerm.*.color14:		rgb:41/81/79
+XTerm.*.color15:		rgb:f0/f0/f0
+
+XTerm.vt100.translations:	#override \n\
+	Meta <Key>Prior:	scroll-back(1,halfpage) \n\
+	Meta <Key>Next:		scroll-forw(1,halfpage) \n\
+	Shift <Key>Prior:	scroll-back(3) \n\
+	Shift <Key>Next:	scroll-forw(3) \n\
+	Ctrl <Key>-:		smaller-vt-font() \n\
+	Ctrl <Key>+:		larger-vt-font() \n\
+	Ctrl <Key>0:		set-vt-font(d) \n\
+	Ctrl Shift <Key>H:	set-altscreen(toggle) \n\
+	Ctrl Shift <Key>C:	copy-selection(CLIPBOARD) \n\
+	Ctrl Shift <Key>V:	insert-selection(CLIPBOARD)
+
+Xft.lcdfilter:			lcdnone
+Xft.hintstyle:			hintmedium
+Xft.hinting:			true
+Xft.autohint:			false
+Xft.antialias:			true
+Xft.rgba:			rgb
+Xft.dpi:			131
+
+!Xcursor.theme:			DMZ-White
+Xcursor.theme:			Vanilla-DMZ
+Xcursor.size:			16

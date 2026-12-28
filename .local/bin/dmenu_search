@@ -1,0 +1,4 @@
+#!/bin/sh
+
+query="$(dmenu -nb '#262626' -sf '#a8a8a8' -sb '#303030' -fn 'PT Sans Caption:size=7' -p '       Search:' <&-)"
+[ "$query" ] && exec librewolf https://duckduckgo.com/?q="$query"

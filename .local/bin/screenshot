@@ -1,0 +1,12 @@
+#!/bin/sh
+
+DATE="$(date '+%m%d%y-%H%M')"
+FILE="${HOME}/screenshot-${DATE}.png"
+if ffmpeg -f x11grab -i "$DISPLAY" -vframes 1 -loglevel 8 "$FILE"; then
+	notify-send -t 3000 "︴ Screenshot taken" "${FILE##*/}"
+else
+	notify-send -t 3000 " ffmpeg is not found"
+	exit 1
+fi
+optipng -quiet -strip all "$FILE"
+nsxiv "$FILE"

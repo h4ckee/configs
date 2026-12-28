@@ -1,0 +1,16 @@
+#!/bin/sh
+
+level=$(backlight -q)
+
+if (( level > 50 )); then
+	delta=10
+elif (( level > 10 )); then
+	delta=5
+else
+	delta=2
+fi
+
+case "$1" in
+	-|+) backlight "$1" "$delta" ;;
+esac
+

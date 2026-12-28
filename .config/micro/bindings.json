@@ -1,0 +1,6 @@
+{
+    "Alt-/": "lua:comment.comment",
+    "Alt-p": "command:pwd",
+    "AltDelete": "DeleteWordRight",
+    "CtrlUnderscore": "lua:comment.comment"
+}

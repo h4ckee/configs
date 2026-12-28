@@ -1,0 +1,72 @@
+#!/bin/sh
+
+PANEL_NAME="barrc"
+PANEL_HEIGHT=18
+PANEL_FIFO=/tmp/"$PANEL_NAME"-fifo
+PANEL_FONT1="PT Sans Caption:size=7"
+PANEL_FONT2="Material Design Icons:style=Regular:size=9"
+DEFAULT_FG="#A8A8A8"
+DEFAULT_BG="#262626"
+FREE_FG="#444444"
+FREE_BG="$DEFAULT_BG"
+FOCUSED_FREE_FG="#444444"
+FOCUSED_FREE_BG="#303030"
+OCCUPIED_FG="$DEFAULT_FG"
+OCCUPIED_BG="$DEFAULT_BG"
+FOCUSED_OCCUPIED_FG="$DEFAULT_FG"
+FOCUSED_OCCUPIED_BG="#303030"
+URGENT_FG="#FF595D"
+URGENT_BG="$DEFAULT_BG"
+FOCUSED_URGENT_FG="#FF595D"
+FOCUSED_URGENT_BG="#303030"
+
+trap "trap - TERM; kill 0" INT TERM QUIT PIPE EXIT
+[ -p "$PANEL_FIFO" ] || mkfifo "$PANEL_FIFO"
+
+xtitle -s -t 100 -f 'T%s\n' > "$PANEL_FIFO" &
+bspc subscribe report > "$PANEL_FIFO" &
+
+sxhkd -m 1 &
+weather &
+systats &
+sound &
+kbdlayout us &
+
+while read -r line; do
+	case "$line" in
+		R*) weather="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		N*) network="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		M*) temp="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		B*) battery="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		L*) layout="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		V*) volume="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		D*) timedate="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		T*) title="%{F${DEFAULT_FG}}%{B${DEFAULT_BG}} ${line#?} %{B-}%{F-}"	;;
+		W*) wm= ; IFS=':' ; set -- ${line#?}
+		while (( $# > 0 )); do
+			item="$1"
+			name="${item#?}"
+			case "$item" in
+			f*) FG="$FREE_FG";		BG="$FREE_BG";			UL="$BG" ;;
+			F*) FG="$FOCUSED_FREE_FG";	BG="$FOCUSED_FREE_BG";		UL="$BG" ;;
+			o*) FG="$OCCUPIED_FG";		BG="$OCCUPIED_BG";		UL="$BG" ;;
+			O*) FG="$FOCUSED_OCCUPIED_FG";	BG="$FOCUSED_OCCUPIED_BG";	UL="$BG" ;;
+			u*) FG="$URGENT_FG";		BG="$URGENT_BG";		UL="$BG" ;;
+			U*) FG="$FOCUSED_URGENT_FG";	BG="$FOCUSED_URGENT_BG";	UL="$BG" ;;
+			*)  shift && continue ;;
+			esac
+			wm="${wm}%{F${FG}}%{B${BG}}%{U${UL}}%{+u}%{A:bspc desktop -f ${name}:} ${name} %{A}%{B-}%{F-}%{-u}"
+			shift
+		done
+		;;
+	esac
+	printf "%s\n" "%{l}${wm}${weather}%{c}${title}%{r}${network}${temp}${battery}${layout}${volume}${timedate}"
+done < "$PANEL_FIFO" | \
+	lemonbar \
+	-n "$PANEL_NAME" \
+	-g x"$PANEL_HEIGHT" \
+	-f "$PANEL_FONT1" \
+	-f "$PANEL_FONT2" \
+	-F "$DEFAULT_FG" \
+	-B "$DEFAULT_BG"
+wait

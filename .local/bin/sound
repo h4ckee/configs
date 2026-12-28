@@ -1,0 +1,57 @@
+#!/bin/sh
+
+PANEL_NAME="barrc"
+PANEL_FIFO=/tmp/"$PANEL_NAME"-fifo
+
+if [ ! -p "$PANEL_FIFO" ]; then
+	printf "%s\n" "$PANEL_FIFO file is not found." >&2
+	exit 1
+fi
+
+if [ ! -c /dev/mixer0 ]; then
+	printf "V﹨\n" > "$PANEL_FIFO"
+	exit
+fi
+
+printval() {
+	if [ "$3" == "on" ]; then
+		printf "V Mic\n"
+	elif [ "$2" == "on" ]; then
+		printf "V Spk\n"
+	else
+		if (( ${1%.*} == 1 )); then
+			printf "V%3d%%\n" "100"
+		elif (( ${1%.*} == 0 && ${1#*.} > 70 )); then
+			printf "V%3d%%\n" "${1#*.}"
+		elif (( ${1%.*} == 0 && ${1#*.} > 30 )); then
+			printf "V%3d%%\n" "${1#*.}"
+		elif (( ${1%.*} == 0 && ${1#*.} >= 0 )); then
+			printf "V%3d%%\n" "${1#*.}"
+		fi
+	fi
+} > "$PANEL_FIFO"
+
+setval() {
+	set -- $(mixer -o ${1}=${2})
+	printval "${5#*:}" "${6#*=}" "${22#*=}"
+}
+
+getval() {
+	set -- $(mixer -o vol)
+	printval "${1#*:}" "${2#*=}"
+}
+
+setvpc() {
+	sysctl -n hw.snd.vpc_0db=${1} > /dev/null
+}
+
+case "$1" in
+	upvol)		setval vol.volume +0.05 ;;
+	downvol)	setval vol.volume -0.05 ;;
+	mutespk)	setval vol.mute ^ ;;
+	mutemic)	setval monitor.mute ^ ;;
+	vpc10)		setvpc 10 ;;
+	vpc40)		setvpc 40 ;;
+	'')		getval ;;
+	*)		exit 1 ;;
+esac

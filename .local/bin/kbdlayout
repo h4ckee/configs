@@ -1,0 +1,17 @@
+#!/bin/sh
+
+PANEL_NAME="barrc"
+PANEL_FIFO=/tmp/"$PANEL_NAME"-fifo
+
+if [ ! -p "$PANEL_FIFO" ]; then
+	printf "%s\n" "$PANEL_FIFO file is not found." >&2
+	exit 1
+fi
+
+case "$@" in
+	us)	setxkbmap -layout us && printf "L梁 US\n" > "$PANEL_FIFO" ;;
+	ru)	setxkbmap -layout ru && printf "L梁 RU\n" > "$PANEL_FIFO" ;;
+#	us)	setxkbmap -layout us -option "caps:none,terminate:ctrl_alt_bksp" && printf "L梁 US\n" > "$PANEL_FIFO" ;;
+#	ru)	setxkbmap -layout ru -option "caps:none,terminate:ctrl_alt_bksp" && printf "L梁 RU\n" > "$PANEL_FIFO" ;;
+	*)	echo "Usage: ${0##*/} [us|ru]"; exit 1 ;;
+esac

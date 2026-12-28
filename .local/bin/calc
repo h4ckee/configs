@@ -1,0 +1,51 @@
+#!/bin/sh
+
+scale=2
+obase=10
+ibase=10
+
+bcalc() {
+	scale=$1
+	obase=$2
+	ibase=$3
+	shift 3
+	[[ $* = *%* ]] && local scale=0
+	bc -q -l <<- EOF
+		scale=$scale
+		obase=$obase
+		ibase=$ibase
+		$*
+	EOF
+}
+
+usage() {
+	cat <<- INFO
+	    a+-*/b  = standard math functions
+	    a%b     = remainder of a/b
+	    a^b     = exponential: a raised to the b power
+	    s(x)    = sine of x, x in radians
+	    c(x)    = cosine of x, x in radians
+	    a(x)    = arctangent of x, in radians
+	    l(x)    = natural log of x
+	    e(x)    = exponential log of raising e to the x
+	    sqrt(x) = square root of x
+	    j(n,x)  = Bessel function of integer order n of x
+	    scale N = show N fractional digits (default = 2)
+	    ibase N = conversion base for input numbers (default = 10)
+	    obase N = conversion base for output numbers (default = 10)
+	INFO
+}
+
+echo 'Enter "h" for help, "q" to quit'
+echo -n 'calc> '
+while read arg1 arg2; do
+	case $arg1 in
+		q)	exit 0 ;;
+		h)	usage ;;
+		scale)	scale=$arg2 ;;
+		obase)	obase=$arg2 ;;
+		ibase)	ibase=$arg2 ;;
+		*)	bcalc $scale $obase $ibase "$arg1" "$arg2" ;;
+	esac
+	echo -n 'calc> '
+done

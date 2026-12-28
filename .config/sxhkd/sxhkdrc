@@ -1,0 +1,115 @@
+# launch system menu
+super + Escape
+	dmenu_system
+
+# lock screen
+super + F3
+	slock
+
+# suspend to RAM
+super + F4
+	zzz
+
+# control brightness
+super + {F8,F9}
+	brightness {-,+}
+
+# switch keyboard layout
+Hyper_L
+	kbdlayout {ru,us}
+
+# launch terminal
+super + Return
+	xterm
+
+# take the screenshot
+super + Print
+	screenshot
+
+# control speaker volume
+super + {Next,Prior,m,equal,minus}
+	sound {downvol,upvol,mutespk,vpc10,vpc40}
+
+# launch browser
+super + b
+	bspr librewolf
+
+# search in browser
+super + s
+	dmenu_search
+
+# launch torrent
+super + t
+	aria2c && notify-send -t 3000 "練 Started" "aria2c"
+
+# open video
+super + v
+	dmenu_video play
+
+# delete video
+super + d
+	dmenu_video delete
+
+# launch image viewer
+super + n
+	nsxiv -rt ~/Photos
+
+# tiled / monocle layout
+super + o
+	bspc desktop -l next
+
+# close / kill focused window
+super + {_,shift + }q
+	bspc node -{c,k}
+
+# set the window state
+super + {space,shift + space,f}
+	bspc node -t ~{floating,tiled,fullscreen}
+
+# set the window flags
+super + ctrl + {l,m,s,p}
+	bspc node -g {locked,marked,sticky,private}
+
+# focus window in the given direction
+super + {Left,Down,Up,Right}
+	bspc node -f {west,south,north,east}
+
+# focus the next/previous desktop
+super + bracket{left,right}
+	bspc desktop -f {prev,next}.local
+
+# move a floating window
+super + shift + {Left,Down,Up,Right}
+	bspc node -v {-10 0,0 10,0 -10,10 0}
+
+# focus / send to the given desktop
+super + {_,shift + }{1-7}
+	bspc {desktop -f,node -d} '^{1-7}'
+
+# cycle windows forward backward
+super + {_,shift + }Tab
+	bspc node -f {next,prev}.local
+
+# expand / contract a floating window (1 direction)
+super + alt + {Left,Down,Up,Right}
+	bspc node {-z left -10 0, -z top 0 10, -z top 0 -10, -z left 10 0}
+
+# expand a floating window (4 directions)
+super + alt + Prior
+	bspc node -z top_left -5 -5 -z bottom_left -5 5 -z bottom_right 5 5 -z top_right 5 -5
+
+# contract a floating window (4 directions)
+super + alt + Next
+	bspc node -z top_left 5 5 -z bottom_left 5 -5 -z bottom_right -5 -5 -z top_right -5 5
+
+# preselect the direction
+super + ctrl + {Left,Down,Up,Right}
+	bspc node -p {west,south,north,east}
+
+# preselect the ratio
+super + ctrl + {1-9}
+	bspc node -o 0.{1-9}
+
+# cancel the preselection
+super + ctrl + Escape
+	bspc node -p cancel

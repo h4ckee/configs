@@ -1,0 +1,12 @@
+#!/bin/sh
+# prefix keys: Ctrl-x
+
+while read file; do
+	case "$1" in
+		"C-d") rm "$file" ;;
+		"C-c") echo -n "$file" | xclip -selection clipboard ;;
+		"C-w") hsetroot -fill "$file" ;;
+		"C-r") convert -rotate 90 "$file" "$file" ;;
+		"C-l") convert -rotate -90 "$file" "$file" ;;
+	esac
+done

@@ -1,0 +1,114 @@
+#!/bin/sh
+
+if (( USER_ID )); then
+	echo >&2 "===> Run ${0##*/} as root"
+	exit 1
+fi
+
+USER="$(id -p | awk '/login/{print $2}')"
+HOMBINDIR="/home/${USER}/.local/bin"
+HOMETCDIR="/home/${USER}/.local/etc"
+USRBINDIR='/usr/local/bin'
+USRETCDIR='/usr/local/etc'
+
+usage() {
+	cat <<- INFO
+	usage: ${0##*/} <command>
+
+	    ip - install packages
+	    up - uninstall packages
+	    ij - install cron jobs
+	    uj - uninstall cron jobs
+	    ic - install config files
+	    uc - uninstall config files
+
+	INFO
+	exit
+}
+
+get_pkgs() {
+	# jq openntpd optipng xorriso 2fa micro
+	pkgs=(	android-file-transfer-fuse	aria2			automount
+		bsdfan				bspwm			cursor-dmz-theme
+		dbus				dmenu			drm-61-kmod
+		fusefs-exfat			git-tiny		jetbrains-monospace
+		lemonbar-xft			libnotify		librewolf
+		libva-intel-driver		mkfontscale
+		mpv				notification-daemon	nsxiv
+		paratype			pkg			pstree
+		rdate				rsync			setxkbmap
+		slock				sndio			webcamd
+		xclip				xmodmap			xorg-minimal
+		xprop				xrdb			xsetroot
+		xsetroot			xterm			xtitle
+	)
+}
+
+uninstall_pkgs() {
+	get_pkgs
+	for i in "${!pkgs[@]}"; do
+		pkg info -e "${pkgs[i]}" || unset "pkgs[i]"
+		[[ "${pkgs[i]}" = "pkg" || "${pkgs[i]}" = "doas" ]] && unset "pkgs[i]"
+	done
+	pkgs=( "${pkgs[@]}" )
+	(( ${#pkgs[@]} )) && pkg delete "${pkgs[@]}" && pkg autoremove -y
+}
+
+install_pkgs() {
+	get_pkgs
+	for i in "${!pkgs[@]}"; do
+		pkg info -e "${pkgs[i]}" && unset "pkgs[i]"
+	done
+	pkgs=( "${pkgs[@]}" )
+	(( ${#pkgs[@]} )) && pkg install "${pkgs[@]}"
+}
+
+uninstall_cronjobs() {
+	crontab -rf
+}
+
+install_cronjobs() {
+	cat <<- 'END' | crontab -
+		@reboot -q -n rdate -4s 192.168.1.1
+		@daily -q -n pkg update -q
+		@weekly -q -n pkg clean -qy
+	END
+}
+
+get_configs() {
+	binfiles=(calc free sound automount)
+	for file in $(find "$HOMETCDIR" -type f); do
+		etcfiles+=( "${file/${HOMETCDIR}\//}" )
+	done
+}
+
+uninstall_configs() {
+	get_configs
+	for file in "${binfiles[@]}"; do
+		[ -L "$USRBINDIR"/"$file" ] && rm "$USRBINDIR"/"$file"
+	done
+	for file in "${etcfiles[@]}"; do
+		[ -L "$USRETCDIR"/"$file" ] && rm "$USRETCDIR"/"$file"
+	done
+}
+
+install_configs() {
+	get_configs
+	for file in "${binfiles[@]}"; do
+		[ -L "$USRBINDIR"/"$file" ] || ln -s "$HOMBINDIR"/"$file" "$USRBINDIR"/"$file"
+	done
+	for file in "${etcfiles[@]}"; do
+		[ -d $(dirname "$USRETCDIR"/"$file") ] || mkdir -p $(dirname "$USRETCDIR"/"$file")
+		[ -L "$USRETCDIR"/"$file" ] || ln -s "$HOMETCDIR"/"$file" "$USRETCDIR"/"$file"
+	done
+}
+
+case "$1" in
+	ip)	install_pkgs ;;
+	up)	uninstall_pkgs ;;
+	ij)	install_cronjobs ;;
+	uj)	uninstall_cronjobs ;;
+	ic)	install_configs ;;
+	uc)	uninstall_configs ;;
+	*)	usage ;;
+esac

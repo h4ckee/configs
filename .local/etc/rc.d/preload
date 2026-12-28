@@ -1,0 +1,17 @@
+#!/bin/sh
+#
+# /usr/local/etc/rc.d/preload: preloads Xorg libraries
+#
+
+file="/usr/local/etc/preload.lst"
+case "$1" in
+start)		if [[ "$RC_BOOT" && -f "$file" ]]; then
+			idprio 31 xargs -P 32 cat < "$file" > /dev/null 2>&1
+		fi
+		;;
+stop)		:
+		;;
+*)		echo "${0##*/} [start]"
+		exit
+		;;
+esac

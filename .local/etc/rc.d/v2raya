@@ -1,0 +1,28 @@
+#!/bin/sh
+#
+# /usr/local/etc/rc.d/v2raya: A web GUI client of Project V
+#
+
+command=v2raya
+flags='--config /usr/local/etc/v2raya --v2ray-assetsdir /usr/local/share/v2raya -a 127.0.0.1:2017 --log-disable-timestamp --log-level warn --log-file /var/log/v2raya.log'
+pidfile=/var/run/"$command".pid
+
+case "$1" in
+start)		if [ "$RC_BOOT" ] || ! pgrep -q "$command"; then
+			if ! daemon -c -P "$pidfile" "$command" $flags; then
+				echo >&2 "$command failed"
+				exit 1
+			fi
+		fi
+		;;
+stop)		if [ -f "$pidfile" ]; then
+			pkill -F "$pidfile"
+		fi
+		;;
+restart)	"$0" stop
+		"$0" start
+		;;
+*)		echo "${0##*/} [start|stop|restart]"
+		exit
+		;;
+esac

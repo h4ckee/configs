@@ -1,0 +1,47 @@
+[app]
+listen-addr = "127.0.0.1:8080"
+log-level = "info"
+#log-level = "warn"
+mode = "http"
+#mode = "socks5"
+no-tui = true
+
+[dns]
+addr = "9.9.9.9:53"
+https-url = "https://dns.quad9.net/dns-query"
+mode = "https"
+#mode = "udp"
+qtype = "ipv4"
+cache = true
+
+[https]
+split-mode = "sni"
+disorder = false
+fake-count = 0
+#fake-packet = [0x16, 0x03, 0x01]
+skip = true
+
+[udp]
+fake-count = 0
+#fake-packet = [0x00, 0x01, 0x02, 0x03, 0x04]
+skip = true
+
+[connection]
+default-fake-ttl = 8
+dns-timeout = 3000
+tcp-timeout = 8000
+udp-idle-timeout = 25000
+
+# [[rules]]
+# name = "skip local"
+# priority = 10
+# match = { cidrs = ["0.0.0.0/8","10.0.0.0/8","127.0.0.0/8","169.254.0.0/16","172.16.0.0/12","192.0.0.0/24","192.0.2.0/24","198.18.0.0/15","198.51.100.0/24","192.168.0.0/16","203.0.113.0/24","224.0.0.0/4","233.252.0.0/24","240.0.0.0/4"] }
+# https = { skip = true }
+# udp = { skip = true }
+
+[[rules]]
+name = "allow blocked domains"
+priority = 20
+match = { domains = ["file:blocked-domains"] }
+https = { skip = false, fake-count = 2, disorder = true }
+udp = { skip = false }

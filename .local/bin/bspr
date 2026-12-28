@@ -1,0 +1,20 @@
+#!/bin/sh
+
+command="$1"
+
+run() {
+	if pgrep -xq "$command"; then
+		bspc desktop -f "$desktop"
+	else
+		exec "$command"
+	fi
+}
+
+case "$command" in
+	librewolf)	desktop='^2'; run "$command"					;;
+	reload)		pkill -f barrc; bspc wm -r; pkill -SIGUSR1 sxhkd		;;
+	logout)		pkill -f barrc; bspc quit; usbconfig -d "$UGEN" power_off	;;
+	reboot)		pkill -f barrc; bspc quit; shutdown -rq now			;;
+	poweroff)	pkill -f barrc; bspc quit; shutdown -pq now			;;
+	*)		exit 1								;;
+esac

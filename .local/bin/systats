@@ -1,0 +1,85 @@
+#!/bin/sh
+
+PANEL_NAME="barrc"
+PANEL_FIFO=/tmp/"$PANEL_NAME"-fifo
+
+if [ ! -p "$PANEL_FIFO" ]; then
+	printf "%s\n" "$PANEL_FIFO file is not found." >&2
+	exit 1
+fi
+
+timedate() {
+	LANG=C date +'Dﷺ %a %d %b  %H:%M'
+}
+
+temp() {
+	local temp=$(sysctl -nq hw.acpi.thermal.tz0.temperature)
+	if [ "$temp" ]; then
+		printf "M ${temp/,?/°}\n"
+	fi
+}
+
+network() {
+	for iface in tun wg wlan em; do
+		local rx=$(sysctl -nq dev."$iface".0.mac_stats.good_octets_recvd)
+		if [ "$rx" ]; then
+			rx=$(awk -v rx="$rx" '
+			BEGIN {
+				if (rx < 1048576)
+					printf "%dK", rx/1024
+				else if (rx < 1073741824)
+					printf "%dM", rx/1048576
+				else
+					printf "%.1fG", rx/1073741824
+			}')
+			case "$iface" in
+				tun|wg)	local code="ﲨ ${rx}" ;;
+				wlan)	local code=" ${rx}" ;;
+				em)	local code=" ${rx}" ;;
+			esac
+			break
+		fi
+	done
+	printf "N${code}\n"
+}
+
+battery() {
+	local level=$(sysctl -nq hw.acpi.battery.life)
+	local state=$(sysctl -nq hw.acpi.battery.state)
+	if [[ "$level" && "$state" ]]; then
+		local code
+		if (( level > 95 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 85 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 75 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 65 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 55 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 45 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 35 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 25 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 15 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 5 )); then
+			(( state == 2 )) && code="" || code=""
+		elif (( level > 0 )); then
+			(( state == 2 )) && code="" || code=""; notify-send -t 3000 -u critical " Connect the power cable!"
+		fi
+		printf "B${code}%3d%%\n" "$level"
+	else
+		printf "B󰊉\n"
+	fi
+}
+
+while :; do
+	for status in timedate temp network battery; do
+	     $status
+	done
+	sleep 5
+done > "$PANEL_FIFO"

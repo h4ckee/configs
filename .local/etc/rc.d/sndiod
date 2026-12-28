@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# /usr/local/etc/rc.d/sndiod: audio/MIDI server
+#
+
+command=sndiod
+flags=''
+
+case "$1" in
+start)		if [ "$RC_BOOT" ] || ! pgrep -q "$command"; then
+			if ! limits -C daemon "$command" $flags; then
+				echo >&2 "$command failed"
+				exit 1
+			fi
+		fi
+		;;
+stop)		pkill -x "$command" ;;
+restart)	"$0" stop
+		"$0" start
+		;;
+*)		echo "${0##*/} [start|stop|restart]"
+		exit
+		;;
+esac
